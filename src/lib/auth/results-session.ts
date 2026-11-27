@@ -25,6 +25,8 @@ async function sign(payload: string): Promise<string> {
 
 export type ResultsSession = { studentId: string; termId: string };
 
+export const RESULTS_SESSION_COOKIE = COOKIE_NAME;
+
 /** Signs and stores a short-lived guest session for one pupil's results bundle. */
 export async function createResultsSession({ studentId, termId }: ResultsSession) {
   const expires = Date.now() + SESSION_MINUTES * 60_000;
@@ -42,10 +44,12 @@ export async function createResultsSession({ studentId, termId }: ResultsSession
   });
 }
 
-/** Reads and verifies the guest session cookie — null if missing, tampered with, or expired. */
-export async function getResultsSession(): Promise<ResultsSession | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
+/**
+ * Verifies a raw results-session token value — no dependency on next/headers,
+ * so this also works in middleware (Edge runtime), given the cookie's raw
+ * value via `request.cookies`. Null if missing, tampered with, or expired.
+ */
+export async function verifyResultsToken(token: string | undefined): Promise<ResultsSession | null> {
   if (!token) return null;
 
   const parts = token.split(".");
@@ -60,6 +64,12 @@ export async function getResultsSession(): Promise<ResultsSession | null> {
   if (!expires || Date.now() > expires) return null;
 
   return { studentId, termId };
+}
+
+/** Reads and verifies the guest session cookie — null if missing, tampered with, or expired. */
+export async function getResultsSession(): Promise<ResultsSession | null> {
+  const cookieStore = await cookies();
+  return verifyResultsToken(cookieStore.get(COOKIE_NAME)?.value);
 }
 
 export async function clearResultsSession() {

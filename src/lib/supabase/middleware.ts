@@ -2,6 +2,17 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 import { ROLE_ACCESS, isRole } from "@/lib/auth/roles";
+import { RESULTS_SESSION_COOKIE, verifyResultsToken } from "@/lib/auth/results-session";
+
+// Routes a /results access-code guest (no Supabase session at all) may also
+// reach, each re-checked for ownership by the page itself — this only lets
+// the request past the "no user, bounce to /login" rule below.
+const GUEST_ACCESSIBLE_PREFIXES = ["/dashboard/report-cards/", "/dashboard/receipts/"];
+
+async function hasValidGuestSession(request: NextRequest) {
+  const session = await verifyResultsToken(request.cookies.get(RESULTS_SESSION_COOKIE)?.value);
+  return session !== null;
+}
 
 /**
  * Refreshes the Supabase auth session on every request and enforces
@@ -46,6 +57,11 @@ export async function updateSession(request: NextRequest) {
 
   if (isDashboardRoute) {
     if (!user) {
+      const isGuestAccessible = GUEST_ACCESSIBLE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+      if (isGuestAccessible && (await hasValidGuestSession(request))) {
+        return supabaseResponse;
+      }
+
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("next", pathname);
       return NextResponse.redirect(loginUrl);
