@@ -103,8 +103,23 @@ don't see.
   - **Approve** a submitted report card (adds your/the principal's
     comment).
   - **Publish** an approved report card — this is the step that makes it
-    visible to the parent. Nothing reaches a parent before this.
+    visible to the parent. Nothing reaches a parent before this. It also
+    generates that pupil's **results access code** (see below), shown to
+    you once on screen so you can hand it to the pupil or parent.
 - Click **Preview** any time to see exactly what the parent will see.
+- **New Access Code**: issues a fresh code for an already-published
+    report card — for when the original slip is lost. The old code stops
+    working the moment you do this.
+
+**Results access codes.** Instead of (or alongside) signing into the
+parent portal, a parent can go to `/results` and enter their child's
+**admission number** and this code to view and print, without an
+account: that term's report card, the end-of-term newsletter (see
+Announcements below), the next term's school bill, and that term's
+payment history. The code stops working once the *next* term's report
+card is published for that pupil (a fresh one is issued then
+automatically) — so only the most recently published term's pack is ever
+accessible this way.
 
 ### Fee Setup (`Fee Setup`)
 
@@ -145,6 +160,10 @@ don't see.
 - Write a message and choose who sees it: the public website, every
   parent, every staff member, or one specific class.
 - Everyone it's sent to gets a notification automatically.
+- Tag one with a **term** to make it that term's **end-of-term
+  newsletter** — it then also shows up in that term's results-access
+  bundle at `/results`, alongside the report card, bill and payment
+  history.
 
 ### School Calendar (`School Calendar`)
 

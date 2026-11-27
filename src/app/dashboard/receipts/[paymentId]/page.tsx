@@ -1,20 +1,34 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentProfile } from "@/lib/auth/get-current-user";
+import { getResultsSession } from "@/lib/auth/results-session";
 import { formatNaira } from "@/lib/finance/invoices";
 import { PrintButton } from "@/components/dashboard/print-button";
+import type { Database } from "@/types/database";
 
 export default async function ReceiptPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
   const profile = await getCurrentProfile();
-  if (!profile) redirect("/login");
 
-  const supabase = await createClient();
+  let supabase: SupabaseClient<Database>;
+  let guestStudentId: string | null = null;
+
+  if (profile) {
+    supabase = await createClient();
+  } else {
+    const guestSession = await getResultsSession();
+    if (!guestSession) redirect("/login");
+    guestStudentId = guestSession.studentId;
+    supabase = createAdminClient();
+  }
+
   const { data: payment } = await supabase.from("payments").select("*").eq("id", paymentId).maybeSingle();
   if (!payment || payment.status !== "successful") notFound();
 
-  if (profile.role === "parent") {
+  if (profile?.role === "parent") {
     const { data: link } = await supabase
       .from("parent_student")
       .select("student_id")
@@ -22,6 +36,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ paymen
       .eq("student_id", payment.student_id)
       .maybeSingle();
     if (!link) notFound();
+  } else if (!profile && payment.student_id !== guestStudentId) {
+    notFound();
   }
 
   const [{ data: student }, { data: invoice }, { data: settings }] = await Promise.all([

@@ -225,6 +225,21 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["audit_logs"]["Row"]>;
         Relationships: [];
       };
+      access_codes: {
+        Row: {
+          student_id: string;
+          term_id: string;
+          code_hash: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["access_codes"]["Row"]> & {
+          student_id: string;
+          term_id: string;
+          code_hash: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["access_codes"]["Row"]>;
+        Relationships: [];
+      };
       subjects: {
         Row: {
           id: string;
@@ -496,6 +511,7 @@ export interface Database {
           body: string;
           audience: AnnouncementAudience;
           class_id: string | null;
+          term_id: string | null;
           is_published: boolean;
           published_by: string | null;
           published_at: string;

@@ -5,6 +5,7 @@ export const announcementSchema = z.object({
   body: z.string().trim().min(1, "Message is required"),
   audience: z.enum(["public", "parents", "staff", "class"]),
   class_id: z.string().uuid().optional().or(z.literal("")),
+  term_id: z.string().uuid().optional().or(z.literal("")),
 });
 
 export const eventSchema = z.object({

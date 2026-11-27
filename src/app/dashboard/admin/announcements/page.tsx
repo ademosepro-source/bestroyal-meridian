@@ -7,12 +7,15 @@ const labelClass = "block text-xs font-medium text-navy-700";
 export default async function AnnouncementsPage() {
   const supabase = await createClient();
 
-  const [{ data: announcements }, { data: classes }] = await Promise.all([
+  const [{ data: announcements }, { data: classes }, { data: terms }] = await Promise.all([
     supabase.from("announcements").select("*").order("published_at", { ascending: false }),
     supabase.from("classes").select("id, name").order("order_index"),
+    supabase.from("terms").select("id, name, is_current").order("start_date", { ascending: false }),
   ]);
 
   const classNameById = new Map((classes ?? []).map((c) => [c.id, c.name]));
+  const termNameById = new Map((terms ?? []).map((t) => [t.id, t.name]));
+  const currentTerm = (terms ?? []).find((t) => t.is_current);
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -54,6 +57,20 @@ export default async function AnnouncementsPage() {
             </select>
           </div>
         </div>
+        <div>
+          <label className={labelClass} htmlFor="term_id">
+            End-of-Term Newsletter for <span className="font-normal text-slate-400">(optional)</span>
+          </label>
+          <select id="term_id" name="term_id" className={inputClass} defaultValue="">
+            <option value="">Not a term newsletter</option>
+            {(terms ?? []).map((t) => (
+              <option key={t.id} value={t.id}>{t.name}{t.id === currentTerm?.id ? " (current)" : ""}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-slate-400">
+            Tagging a term shows this announcement in that term&apos;s results-access bundle at /results.
+          </p>
+        </div>
         <button type="submit" className="rounded-full bg-gold-500 px-6 py-2.5 text-sm font-semibold text-navy-950 hover:bg-gold-400">
           Publish Announcement
         </button>
@@ -68,6 +85,7 @@ export default async function AnnouncementsPage() {
                 <p className="mt-1 text-sm text-slate-600">{a.body}</p>
                 <p className="mt-2 text-xs text-slate-400">
                   {new Date(a.published_at).toLocaleString()} · {a.audience === "class" ? classNameById.get(a.class_id ?? "") : a.audience}
+                  {a.term_id && <> · <span className="font-semibold text-gold-700">{termNameById.get(a.term_id)} newsletter</span></>}
                 </p>
               </div>
               <form action={deleteAnnouncement.bind(null, a.id)}>

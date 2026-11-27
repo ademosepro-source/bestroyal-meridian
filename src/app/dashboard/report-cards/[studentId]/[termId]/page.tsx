@@ -1,11 +1,15 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentProfile } from "@/lib/auth/get-current-user";
+import { getResultsSession } from "@/lib/auth/results-session";
 import { getClassTermSummaries } from "@/lib/academics/report-card-data";
 import { gradeForScore } from "@/lib/academics/grading";
 import { CHARACTER_TRAITS, PSYCHOMOTOR_SKILLS, RATING_SCALE, ratingLabel } from "@/lib/academics/skills";
 import { PrintButton } from "@/components/dashboard/print-button";
+import type { Database } from "@/types/database";
 
 export default async function ReportCardPage({
   params,
@@ -14,9 +18,21 @@ export default async function ReportCardPage({
 }) {
   const { studentId, termId } = await params;
   const profile = await getCurrentProfile();
-  if (!profile) redirect("/login");
 
-  const supabase = await createClient();
+  let supabase: SupabaseClient<Database>;
+
+  if (profile) {
+    supabase = await createClient();
+  } else {
+    // No signed-in session — fall back to the /results access-code guest
+    // path. The cookie already proves the bearer is entitled to exactly
+    // this student and term, so the admin client (no RLS) is safe here.
+    const guestSession = await getResultsSession();
+    if (!guestSession || guestSession.studentId !== studentId || guestSession.termId !== termId) {
+      redirect("/login");
+    }
+    supabase = createAdminClient();
+  }
 
   const { data: reportCard } = await supabase
     .from("report_cards")
@@ -30,7 +46,8 @@ export default async function ReportCardPage({
   // Access control beyond RLS: staff roles may preview any report card they
   // are entitled to manage; a parent only once it is published and linked
   // to their account (RLS enforces the same, this just gives a clear page).
-  if (profile.role === "parent") {
+  // A guest (no profile) already proved they hold the exact right code.
+  if (profile?.role === "parent") {
     const { data: link } = await supabase
       .from("parent_student")
       .select("student_id")
@@ -38,6 +55,8 @@ export default async function ReportCardPage({
       .eq("student_id", studentId)
       .maybeSingle();
     if (!link || reportCard.status !== "published") notFound();
+  } else if (!profile && reportCard.status !== "published") {
+    notFound();
   }
 
   const [

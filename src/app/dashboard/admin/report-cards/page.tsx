@@ -3,7 +3,8 @@ import { FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/get-current-user";
 import { EmptyState } from "@/components/ui/empty-state";
-import { approveReportCard, publishReportCard } from "@/app/dashboard/admin/report-cards/actions";
+import { approveReportCard, publishReportCard, regenerateAccessCode } from "@/app/dashboard/admin/report-cards/actions";
+import { getAndClearFlashAccessCode } from "@/lib/auth/flash-access-code";
 
 const STATUS_STYLES: Record<string, string> = {
   draft: "bg-slate-100 text-slate-600",
@@ -20,6 +21,7 @@ export default async function AdminReportCardsPage({
   const { status } = await searchParams;
   const profile = await getCurrentProfile();
   const supabase = await createClient();
+  const flashAccessCode = await getAndClearFlashAccessCode();
 
   let query = supabase
     .from("report_cards")
@@ -54,6 +56,23 @@ export default async function AdminReportCardsPage({
           Review what teachers submit, approve, then publish so parents can see it.
         </p>
       </div>
+
+      {flashAccessCode && (
+        <div className="rounded-2xl bg-gold-500/10 p-6 ring-1 ring-gold-500/30">
+          <p className="text-sm font-semibold text-navy-900">
+            Results access code for {flashAccessCode.studentName}
+          </p>
+          <p className="mt-1 text-sm text-slate-600">
+            Give this to the pupil or parent — they&apos;ll enter it (with the admission number) at{" "}
+            <span className="font-semibold">/results</span> to print this term&apos;s report card,
+            newsletter, next term&apos;s bill and payment history. It stops working once the next
+            term&apos;s report card is published.
+          </p>
+          <code className="mt-3 inline-block rounded-lg bg-white px-3.5 py-2 text-lg font-semibold tracking-wide text-navy-900">
+            {flashAccessCode.code}
+          </code>
+        </div>
+      )}
 
       <div className="flex gap-2">
         {["", "submitted", "approved", "published", "draft"].map((s) => (
@@ -100,6 +119,14 @@ export default async function AdminReportCardsPage({
                     <form action={publishReportCard.bind(null, rc.id)}>
                       <button className="rounded-full bg-gold-500 px-4 py-1.5 text-xs font-semibold text-navy-950 hover:bg-gold-400">
                         Publish
+                      </button>
+                    </form>
+                  )}
+
+                  {rc.status === "published" && profile?.role === "super_admin" && (
+                    <form action={regenerateAccessCode.bind(null, rc.student_id, rc.term_id)}>
+                      <button className="rounded-full border border-navy-900/15 px-4 py-1.5 text-xs font-semibold text-navy-800 hover:bg-navy-50">
+                        New Access Code
                       </button>
                     </form>
                   )}

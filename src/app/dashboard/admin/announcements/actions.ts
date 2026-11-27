@@ -17,6 +17,7 @@ export async function createAnnouncement(formData: FormData) {
     body: formData.get("body"),
     audience: formData.get("audience"),
     class_id: formData.get("class_id"),
+    term_id: formData.get("term_id"),
   });
   if (!parsed.success) return;
 
@@ -28,6 +29,7 @@ export async function createAnnouncement(formData: FormData) {
       body: parsed.data.body,
       audience: parsed.data.audience,
       class_id: parsed.data.audience === "class" ? parsed.data.class_id || null : null,
+      term_id: parsed.data.term_id || null,
       published_by: profile.id,
     })
     .select("id, audience, class_id, title")

@@ -1,0 +1,68 @@
+import { cookies } from "next/headers";
+
+const COOKIE_NAME = "results_session";
+const SESSION_MINUTES = 30;
+
+async function hmacKey() {
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secret) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
+  return crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"],
+  );
+}
+
+async function sign(payload: string): Promise<string> {
+  const key = await hmacKey();
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export type ResultsSession = { studentId: string; termId: string };
+
+/** Signs and stores a short-lived guest session for one pupil's results bundle. */
+export async function createResultsSession({ studentId, termId }: ResultsSession) {
+  const expires = Date.now() + SESSION_MINUTES * 60_000;
+  const payload = `${studentId}.${termId}.${expires}`;
+  const signature = await sign(payload);
+  const token = `${payload}.${signature}`;
+
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: SESSION_MINUTES * 60,
+    path: "/",
+  });
+}
+
+/** Reads and verifies the guest session cookie — null if missing, tampered with, or expired. */
+export async function getResultsSession(): Promise<ResultsSession | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+
+  const parts = token.split(".");
+  if (parts.length !== 4) return null;
+  const [studentId, termId, expiresRaw, signature] = parts;
+
+  const payload = `${studentId}.${termId}.${expiresRaw}`;
+  const expected = await sign(payload);
+  if (expected !== signature) return null;
+
+  const expires = Number(expiresRaw);
+  if (!expires || Date.now() > expires) return null;
+
+  return { studentId, termId };
+}
+
+export async function clearResultsSession() {
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAME);
+}

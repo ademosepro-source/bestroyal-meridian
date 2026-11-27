@@ -92,7 +92,16 @@ you've followed `docs/SETUP.md`.
 **Phase 5 — Communication & Notifications**
 - **Announcements**: the Super Administrator or Principal publishes to the
   public website, every parent, every staff member, or one specific class —
-  the right people are notified automatically.
+  the right people are notified automatically. One can be tagged to a term
+  as that term's end-of-term newsletter.
+- **Results access codes**: publishing a report card also issues that pupil
+  a short code (shown once to the admin). A parent enters it with the
+  child's admission number at `/results` — no account needed — to view and
+  print that term's report card, newsletter, next term's bill and payment
+  history. The code is replaced the next time a report card is published
+  for that pupil, so only the latest term's pack is ever reachable this
+  way. This sits alongside the full parent portal, which still exists for
+  online payment and ongoing access.
 - **School calendar**: resumption dates, exams, holidays and events, shown
   on the public website and the News & Events page.
 - **In-app notification centre**: a bell icon in every portal page surfaces
