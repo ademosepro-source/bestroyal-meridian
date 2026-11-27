@@ -105,6 +105,19 @@ export function StudentForm({
         )}
       </div>
 
+      <div className="flex items-center gap-2.5 rounded-lg bg-navy-50/60 px-3.5 py-2.5">
+        <input
+          id="is_new_student"
+          name="is_new_student"
+          type="checkbox"
+          defaultChecked={student ? student.is_new_student : true}
+          className="h-4 w-4 rounded border-navy-900/25"
+        />
+        <label htmlFor="is_new_student" className="text-sm text-navy-800">
+          New student — automatically billed for starter items like Uniform this term
+        </label>
+      </div>
+
       <div>
         <label className={labelClass} htmlFor="previous_school">Previous School (if any)</label>
         <input id="previous_school" name="previous_school" defaultValue={student?.previous_school ?? ""} className={inputClass} />

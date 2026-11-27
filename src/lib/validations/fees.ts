@@ -3,6 +3,7 @@ import { z } from "zod";
 export const feeCategorySchema = z.object({
   name: z.string().trim().min(1, "Category name is required"),
   description: z.string().trim().optional().or(z.literal("")),
+  applies_to: z.enum(["all_students", "new_students_only"]).default("all_students"),
 });
 
 export const feeStructureSchema = z.object({

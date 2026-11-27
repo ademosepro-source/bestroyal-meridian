@@ -26,10 +26,12 @@ don't see.
 
 - **Register Student**: fills in the child's details and assigns them to
   a class. An admission number is generated for you — you never type one
-  in.
+  in. **New Student** is checked by default — leave it checked for a
+  freshly admitted pupil (they'll be automatically billed for starter
+  items like Uniform), or uncheck it for a returning/continuing pupil.
 - Click any student's name to **edit** their details, **transfer** them
-  to a different class, or change their **status** (active / withdrawn /
-  graduated).
+  to a different class, change their **status** (active / withdrawn /
+  graduated), or flip their **New Student** flag.
 - Use the search box and the class/status filters to find someone quickly.
 - **Delete** permanently removes a student's record, along with their
   attendance, scores, report cards and invoices — confirm first, and it
@@ -106,16 +108,29 @@ don't see.
 
 ### Fee Setup (`Fee Setup`)
 
-- Add **Fee Categories** (Tuition, Transport, etc.).
+- Add **Fee Categories** (Tuition, Transport, etc.). Each one has an
+  **Applies to** setting:
+  - **All students** — billed to every active student automatically
+    (Tuition, Development Levy, Examination Fee, etc.).
+  - **New students only (optional for others)** — billed automatically
+    only to pupils flagged as a **New Student**; for everyone else it's
+    an optional add-on you can tick on when generating invoices (for a
+    continuing pupil who wants a new uniform, for example). Change a
+    category's setting any time with the dropdown next to its name.
 - Set the **amount** each class is charged, per term, per category.
   Changing this later only affects invoices generated *after* the
   change — it never silently changes a bill already sent out.
 
 ### Invoices & Payments (`Invoices & Payments`)
 
-- **Generate Invoices for Class**: pick a class and term, and an invoice
-  is created for every active student in that class from the fee setup
-  above.
+- **Review & Generate Invoices**: pick a class and term to see a
+  preview before anything is created. Every active student in the class
+  is always billed for the "All students" categories (shown as a note
+  above the list). For each "new students only" category (Uniform,
+  Sportswear, etc.), you'll see a checkbox per student, pre-ticked for
+  anyone flagged **New** — untick it for a new student who doesn't need
+  it, or tick it for a continuing student who's asked for one. Then
+  click **Generate Invoices for Class**.
 - Click an invoice to see its breakdown, record a **manual payment**
   (cash, POS, or bank transfer), or **verify** a bank transfer once it's
   confirmed to have landed in the school's account.

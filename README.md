@@ -64,10 +64,15 @@ you've followed `docs/SETUP.md`.
 **Phase 4 — Financial Management**
 - **Fee configuration**: fee categories (tuition, registration, development
   levy, exam fee, books, uniform, transport...) and per-class, per-term fee
-  structures — fully configurable, nothing hardcoded.
-- **Invoicing**: bulk-generate invoices for a class/term from the fee
-  structure; each invoice snapshots its line items so later fee changes
-  never rewrite an already-issued bill.
+  structures — fully configurable, nothing hardcoded. A category can be set
+  to bill every student automatically, or to bill only new students
+  automatically while staying an optional, per-student add-on for everyone
+  else (for things like Uniform or Sportswear).
+- **Invoicing**: a review step before generating shows every active
+  student, with a checkbox per optional fee category (pre-ticked for new
+  students); bulk-generate invoices for a class/term from there. Each
+  invoice snapshots its line items so later fee changes never rewrite an
+  already-issued bill.
 - **Manual payments**: the Bursar records cash, POS or bank transfer
   payments. Cash/POS count immediately; a bank transfer stays "pending"
   until a staff member verifies it. Reversing a payment is admin-only, and

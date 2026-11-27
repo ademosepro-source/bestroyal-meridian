@@ -4,6 +4,7 @@ import {
   createFeeStructure,
   deleteFeeCategory,
   deleteFeeStructure,
+  updateFeeCategoryAppliesTo,
 } from "@/app/dashboard/admin/fees/actions";
 
 const inputClass = "mt-1.5 w-full rounded-lg border border-navy-900/15 px-3 py-2 text-sm outline-none focus:border-navy-500";
@@ -39,19 +40,41 @@ export default async function FeesConfigPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={cardClass}>
           <h2 className="font-semibold text-navy-900">Fee Categories</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <p className="mt-1 text-xs text-slate-500">
+            &ldquo;New students only&rdquo; categories (e.g. Uniform, Sportswear) are billed automatically
+            only for pupils flagged as new, and stay available as an optional add-on for everyone
+            else when generating invoices.
+          </p>
+          <ul className="mt-3 divide-y divide-navy-900/5 text-sm">
             {(categories ?? []).map((c) => (
-              <li key={c.id} className="flex items-center gap-2 rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-700">
-                {c.name}
-                <form action={deleteFeeCategory.bind(null, c.id)}>
-                  <button className="text-crimson-600 hover:underline">×</button>
-                </form>
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="font-medium text-navy-900">{c.name}</span>
+                <span className="flex items-center gap-2">
+                  <form action={updateFeeCategoryAppliesTo.bind(null, c.id)} className="flex items-center gap-1.5">
+                    <select
+                      name="applies_to"
+                      defaultValue={c.applies_to}
+                      className="rounded-lg border border-navy-900/15 px-2 py-1 text-xs"
+                    >
+                      <option value="all_students">All students</option>
+                      <option value="new_students_only">New students only (optional for others)</option>
+                    </select>
+                    <button className="text-xs font-semibold text-navy-700 hover:underline">Save</button>
+                  </form>
+                  <form action={deleteFeeCategory.bind(null, c.id)}>
+                    <button className="text-xs text-crimson-600 hover:underline">Remove</button>
+                  </form>
+                </span>
               </li>
             ))}
           </ul>
           <form action={createFeeCategory} className="mt-4 grid grid-cols-2 gap-3 border-t border-navy-900/5 pt-4">
             <input name="name" required placeholder="Category name" className="rounded-lg border border-navy-900/15 px-3 py-2 text-sm" />
             <input name="description" placeholder="Description (optional)" className={inputClass} />
+            <select name="applies_to" defaultValue="all_students" className={`${inputClass} col-span-2`}>
+              <option value="all_students">Applies to: All students</option>
+              <option value="new_students_only">Applies to: New students only (optional for others)</option>
+            </select>
             <button type="submit" className={`${submitClass} col-span-2`}>Add Category</button>
           </form>
         </div>

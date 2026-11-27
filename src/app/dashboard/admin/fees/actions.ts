@@ -14,6 +14,7 @@ export async function createFeeCategory(formData: FormData) {
   const parsed = feeCategorySchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    applies_to: formData.get("applies_to") || undefined,
   });
   if (!parsed.success) return;
 
@@ -21,7 +22,17 @@ export async function createFeeCategory(formData: FormData) {
   await supabase.from("fee_categories").insert({
     name: parsed.data.name,
     description: parsed.data.description || null,
+    applies_to: parsed.data.applies_to,
   });
+  revalidatePath("/dashboard/admin/fees");
+}
+
+export async function updateFeeCategoryAppliesTo(id: string, formData: FormData) {
+  await assertFinance();
+  const appliesTo = formData.get("applies_to") === "new_students_only" ? "new_students_only" : "all_students";
+
+  const supabase = await createClient();
+  await supabase.from("fee_categories").update({ applies_to: appliesTo }).eq("id", id);
   revalidatePath("/dashboard/admin/fees");
 }
 

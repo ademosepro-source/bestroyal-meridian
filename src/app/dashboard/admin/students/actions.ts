@@ -61,6 +61,7 @@ export async function createStudent(_prev: FormState, formData: FormData): Promi
     previous_school: emptyToNull(parsed.data.previous_school ?? null),
     home_address: emptyToNull(parsed.data.home_address ?? null),
     medical_notes: emptyToNull(parsed.data.medical_notes ?? null),
+    is_new_student: formData.get("is_new_student") === "on",
   });
 
   if (error) {
@@ -110,6 +111,7 @@ export async function updateStudent(
       previous_school: emptyToNull(parsed.data.previous_school ?? null),
       home_address: emptyToNull(parsed.data.home_address ?? null),
       medical_notes: emptyToNull(parsed.data.medical_notes ?? null),
+      is_new_student: formData.get("is_new_student") === "on",
     })
     .eq("id", studentId);
 

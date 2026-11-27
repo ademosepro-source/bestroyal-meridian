@@ -16,6 +16,7 @@ async function generateForStudent(
   classId: string,
   termId: string,
   generatedBy: string,
+  allowedCategoryIds: Set<string>,
 ) {
   const { data: existing } = await supabase
     .from("invoices")
@@ -31,7 +32,8 @@ async function generateForStudent(
     .eq("class_id", classId)
     .eq("term_id", termId);
 
-  if (!structures || structures.length === 0) return;
+  const included = (structures ?? []).filter((s) => allowedCategoryIds.has(s.fee_category_id));
+  if (included.length === 0) return;
 
   const { data: invoice, error } = await supabase
     .from("invoices")
@@ -44,11 +46,11 @@ async function generateForStudent(
   const { data: categories } = await supabase
     .from("fee_categories")
     .select("id, name")
-    .in("id", structures.map((s) => s.fee_category_id));
+    .in("id", included.map((s) => s.fee_category_id));
   const categoryNameById = new Map((categories ?? []).map((c) => [c.id, c.name]));
 
   await supabase.from("invoice_items").insert(
-    structures.map((s) => ({
+    included.map((s) => ({
       invoice_id: invoice.id,
       fee_category_id: s.fee_category_id,
       description: categoryNameById.get(s.fee_category_id) ?? "Fee",
@@ -57,18 +59,36 @@ async function generateForStudent(
   );
 }
 
-export async function generateInvoicesForClass(classId: string, termId: string) {
+/**
+ * Generates invoices for every active student in a class for a term. Fee
+ * categories marked "all_students" (e.g. Tuition) are always included. Ones
+ * marked "new_students_only" (e.g. Uniform) are included only for students
+ * the form explicitly checked — the page pre-checks them for students
+ * flagged as new, but the admin has the final say per student.
+ */
+export async function generateInvoicesWithSelections(classId: string, termId: string, formData: FormData) {
   const profile = await assertFinance();
   const supabase = await createClient();
 
-  const { data: students } = await supabase
-    .from("students")
-    .select("id")
-    .eq("class_id", classId)
-    .eq("status", "active");
+  const [{ data: students }, { data: structures }] = await Promise.all([
+    supabase.from("students").select("id").eq("class_id", classId).eq("status", "active"),
+    supabase.from("fee_structures").select("fee_category_id").eq("class_id", classId).eq("term_id", termId),
+  ]);
+
+  const categoryIds = [...new Set((structures ?? []).map((s) => s.fee_category_id))];
+  const { data: categories } = categoryIds.length
+    ? await supabase.from("fee_categories").select("id, applies_to").in("id", categoryIds)
+    : { data: [] };
+
+  const mandatoryIds = (categories ?? []).filter((c) => c.applies_to !== "new_students_only").map((c) => c.id);
+  const optionalIds = (categories ?? []).filter((c) => c.applies_to === "new_students_only").map((c) => c.id);
 
   for (const student of students ?? []) {
-    await generateForStudent(supabase, student.id, classId, termId, profile.id);
+    const allowed = new Set(mandatoryIds);
+    for (const categoryId of optionalIds) {
+      if (formData.get(`opt_${student.id}_${categoryId}`) === "on") allowed.add(categoryId);
+    }
+    await generateForStudent(supabase, student.id, classId, termId, profile.id, allowed);
   }
 
   revalidatePath("/dashboard/admin/invoices");

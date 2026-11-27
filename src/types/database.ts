@@ -181,6 +181,7 @@ export interface Database {
           home_address: string | null;
           medical_notes: string | null;
           status: StudentStatus;
+          is_new_student: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -396,7 +397,13 @@ export interface Database {
         Relationships: [];
       };
       fee_categories: {
-        Row: { id: string; name: string; description: string | null; created_at: string };
+        Row: {
+          id: string;
+          name: string;
+          description: string | null;
+          applies_to: "all_students" | "new_students_only";
+          created_at: string;
+        };
         Insert: Partial<Database["public"]["Tables"]["fee_categories"]["Row"]> & { name: string };
         Update: Partial<Database["public"]["Tables"]["fee_categories"]["Row"]>;
         Relationships: [];
