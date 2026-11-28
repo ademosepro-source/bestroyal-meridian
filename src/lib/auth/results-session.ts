@@ -4,8 +4,12 @@ const COOKIE_NAME = "results_session";
 const SESSION_MINUTES = 30;
 
 async function hmacKey() {
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
+  // A dedicated secret, not SUPABASE_SERVICE_ROLE_KEY — this is re-verified
+  // on every /dashboard/report-cards and /dashboard/receipts request from
+  // Edge Middleware, so it shouldn't be coupled to a secret that might be
+  // restricted to the Node runtime or rotated for unrelated reasons.
+  const secret = process.env.RESULTS_SESSION_SECRET;
+  if (!secret) throw new Error("RESULTS_SESSION_SECRET is not set.");
   return crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),

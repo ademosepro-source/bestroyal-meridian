@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth/get-current-user";
+import { getResultsSession } from "@/lib/auth/results-session";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { logout } from "@/app/login/actions";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
@@ -16,7 +17,21 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const profile = await getCurrentProfile();
 
   if (!profile) {
-    redirect("/login");
+    // Not signed in — this request may still be a /results access-code guest
+    // viewing their report card or receipt (middleware already confirmed the
+    // session; the page itself re-checks ownership). Skip the profile-only
+    // chrome (notifications, nav, sign-out) rather than bouncing them to /login.
+    const guestSession = await getResultsSession();
+    if (!guestSession) {
+      redirect("/login");
+    }
+    return (
+      <div className="min-h-screen flex-1 bg-navy-50/40 print:bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-10 print:p-0">
+          <main className="min-w-0 flex-1 print:w-full">{children}</main>
+        </div>
+      </div>
+    );
   }
 
   const supabase = await createClient();
