@@ -48,16 +48,39 @@ insert into public.class_arms (class_id, name)
 select id, 'A' from public.classes
 on conflict (class_id, name) do nothing;
 
+-- Primary Section — Final Subject List
 insert into public.subjects (name, code, level) values
-  ('English Language', 'ENG', null),
-  ('Mathematics', 'MTH', null),
-  ('Basic Science', 'SCI', 'primary'),
-  ('Social Studies', 'SOC', 'primary'),
-  ('Creative Arts', 'ART', null),
-  ('Phonics', 'PHO', 'nursery'),
+  ('Mathematics', 'MTH', 'primary'),
+  ('Social Citizenship Studies', 'SCS', 'primary'),
+  ('Nigerian History', 'NGH', 'primary'),
+  ('Basic Science and Technology', 'BST', 'primary'),
+  ('English Language', 'ENG', 'primary'),
+  ('C.C.A. (Cultural and Creative Arts)', 'CCA', 'primary'),
+  ('Literature', 'LIT', 'primary'),
+  ('Basic Digital Literacy (Computer)', 'BDL', 'primary'),
+  ('P.H.E. (Physical and Health Education)', 'PHE', 'primary'),
+  ('Pre-vocational Studies', 'PVS', 'primary'),
+  ('Drawing', 'DRW', 'primary')
+on conflict (name) do nothing;
+
+-- Nursery Section — Final Subject List
+insert into public.subjects (name, code, level) values
   ('Numeracy', 'NUM', 'nursery'),
-  ('Handwriting', 'HWR', null),
-  ('Physical Education', 'PE', null)
+  ('Health Habits', 'HLH', 'nursery'),
+  ('Guided Phonics', 'GPH', 'nursery'),
+  ('Literacy', 'LCY', 'nursery'),
+  ('Social Norms', 'SON', 'nursery'),
+  ('Rhymes', 'RHY', 'nursery'),
+  ('Language and Colouring', 'LNC', 'nursery'),
+  ('Nursery Science', 'NSC', 'nursery'),
+  ('Practical Life', 'PRL', 'nursery')
+on conflict (name) do nothing;
+
+-- Taught in both sections — no single level restriction.
+insert into public.subjects (name, code, level) values
+  ('Verbal Reasoning', 'VER', null),
+  ('Quantitative Reasoning', 'QUA', null),
+  ('C.R.K. (Christian Religious Knowledge)', 'CRK', null)
 on conflict (name) do nothing;
 
 insert into public.assessment_components (name, max_score, order_index) values
