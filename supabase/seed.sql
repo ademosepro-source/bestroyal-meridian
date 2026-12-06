@@ -52,15 +52,12 @@ on conflict (class_id, name) do nothing;
 insert into public.subjects (name, code, level) values
   ('English Language', 'ENG', 'primary'),
   ('Mathematics', 'MTH', 'primary'),
-  ('Verbal Reasoning', 'VER', 'primary'),
-  ('Quantitative Reasoning', 'QUA', 'primary'),
   ('Social and Citizenship Studies', 'SCS', 'primary'),
   ('Prevocational Studies', 'PVS', 'primary'),
   ('Basic Science and Technology', 'BST', 'primary'),
   ('Physical and Health Education (PHE)', 'PHE', 'primary'),
   ('Digital Literacy', 'DLT', 'primary'),
   ('Nigerian History', 'NGH', 'primary'),
-  ('Christian Religious Knowledge (CRK) / Islamic Religious Knowledge (IRK)', 'CRK', 'primary'),
   ('Cultural and Creative Arts (CCA)', 'CCA', 'primary'),
   ('Handwriting', 'HWR', 'primary'),
   ('Literature', 'LIT', 'primary'),
@@ -71,13 +68,20 @@ on conflict (name) do nothing;
 insert into public.subjects (name, code, level) values
   ('Numeracy', 'NUM', 'nursery'),
   ('Health Habits', 'HLH', 'nursery'),
-  ('Guided Phonics', 'GPH', 'nursery'),
   ('Literacy', 'LCY', 'nursery'),
   ('Social Norms', 'SON', 'nursery'),
   ('Rhymes', 'RHY', 'nursery'),
-  ('Language and Colouring', 'LNC', 'nursery'),
+  ('Colouring', 'COL', 'nursery'),
+  ('Language Development', 'LDV', 'nursery'),
   ('Nursery Science', 'NSC', 'nursery'),
   ('Practical Life', 'PRL', 'nursery')
+on conflict (name) do nothing;
+
+-- Taught in both sections.
+insert into public.subjects (name, code, level) values
+  ('Verbal Reasoning', 'VER', null),
+  ('Quantitative Reasoning', 'QUA', null),
+  ('Christian Religious Knowledge (CRK) / Islamic Religious Knowledge (IRK)', 'CRK', null)
 on conflict (name) do nothing;
 
 insert into public.assessment_components (name, max_score, order_index) values
