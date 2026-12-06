@@ -50,17 +50,21 @@ on conflict (class_id, name) do nothing;
 
 -- Primary Section — Final Subject List
 insert into public.subjects (name, code, level) values
-  ('Mathematics', 'MTH', 'primary'),
-  ('Social Citizenship Studies', 'SCS', 'primary'),
-  ('Nigerian History', 'NGH', 'primary'),
-  ('Basic Science and Technology', 'BST', 'primary'),
   ('English Language', 'ENG', 'primary'),
-  ('C.C.A. (Cultural and Creative Arts)', 'CCA', 'primary'),
+  ('Mathematics', 'MTH', 'primary'),
+  ('Verbal Reasoning', 'VER', 'primary'),
+  ('Quantitative Reasoning', 'QUA', 'primary'),
+  ('Social and Citizenship Studies', 'SCS', 'primary'),
+  ('Prevocational Studies', 'PVS', 'primary'),
+  ('Basic Science and Technology', 'BST', 'primary'),
+  ('Physical and Health Education (PHE)', 'PHE', 'primary'),
+  ('Digital Literacy', 'DLT', 'primary'),
+  ('Nigerian History', 'NGH', 'primary'),
+  ('Christian Religious Knowledge (CRK) / Islamic Religious Knowledge (IRK)', 'CRK', 'primary'),
+  ('Cultural and Creative Arts (CCA)', 'CCA', 'primary'),
+  ('Handwriting', 'HWR', 'primary'),
   ('Literature', 'LIT', 'primary'),
-  ('Basic Digital Literacy (Computer)', 'BDL', 'primary'),
-  ('P.H.E. (Physical and Health Education)', 'PHE', 'primary'),
-  ('Pre-vocational Studies', 'PVS', 'primary'),
-  ('Drawing', 'DRW', 'primary')
+  ('Nigerian Language (Yoruba)', 'YOR', 'primary')
 on conflict (name) do nothing;
 
 -- Nursery Section — Final Subject List
@@ -74,13 +78,6 @@ insert into public.subjects (name, code, level) values
   ('Language and Colouring', 'LNC', 'nursery'),
   ('Nursery Science', 'NSC', 'nursery'),
   ('Practical Life', 'PRL', 'nursery')
-on conflict (name) do nothing;
-
--- Taught in both sections — no single level restriction.
-insert into public.subjects (name, code, level) values
-  ('Verbal Reasoning', 'VER', null),
-  ('Quantitative Reasoning', 'QUA', null),
-  ('C.R.K. (Christian Religious Knowledge)', 'CRK', null)
 on conflict (name) do nothing;
 
 insert into public.assessment_components (name, max_score, order_index) values
