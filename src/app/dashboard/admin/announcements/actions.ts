@@ -22,6 +22,20 @@ export async function createAnnouncement(formData: FormData) {
   if (!parsed.success) return;
 
   const supabase = await createClient();
+
+  let imageUrl: string | null = null;
+  const image = formData.get("image");
+  if (image instanceof File && image.size > 0) {
+    const ext = image.name.split(".").pop() || "jpg";
+    const path = `announcements/${crypto.randomUUID()}.${ext}`;
+    const { error: uploadError } = await supabase.storage.from("site-media").upload(path, image, {
+      contentType: image.type || undefined,
+    });
+    if (!uploadError) {
+      imageUrl = supabase.storage.from("site-media").getPublicUrl(path).data.publicUrl;
+    }
+  }
+
   const { data: announcement, error } = await supabase
     .from("announcements")
     .insert({
@@ -30,6 +44,7 @@ export async function createAnnouncement(formData: FormData) {
       audience: parsed.data.audience,
       class_id: parsed.data.audience === "class" ? parsed.data.class_id || null : null,
       term_id: parsed.data.term_id || null,
+      image_url: imageUrl,
       published_by: profile.id,
     })
     .select("id, audience, class_id, title")

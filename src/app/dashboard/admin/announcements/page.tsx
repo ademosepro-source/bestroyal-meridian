@@ -37,6 +37,10 @@ export default async function AnnouncementsPage() {
           <label className={labelClass} htmlFor="body">Message</label>
           <textarea id="body" name="body" rows={3} required className={inputClass} />
         </div>
+        <div>
+          <label className={labelClass} htmlFor="image">Image <span className="font-normal text-slate-400">(optional)</span></label>
+          <input id="image" name="image" type="file" accept="image/*" className={inputClass} />
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={labelClass} htmlFor="audience">Audience</label>
@@ -81,6 +85,10 @@ export default async function AnnouncementsPage() {
           <div key={a.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-navy-900/5">
             <div className="flex items-start justify-between gap-3">
               <div>
+                {a.image_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={a.image_url} alt="" className="mb-3 max-h-40 rounded-lg" />
+                )}
                 <p className="font-semibold text-navy-900">{a.title}</p>
                 <p className="mt-1 text-sm text-slate-600">{a.body}</p>
                 <p className="mt-2 text-xs text-slate-400">

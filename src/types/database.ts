@@ -512,6 +512,7 @@ export interface Database {
           audience: AnnouncementAudience;
           class_id: string | null;
           term_id: string | null;
+          image_url: string | null;
           is_published: boolean;
           published_by: string | null;
           published_at: string;

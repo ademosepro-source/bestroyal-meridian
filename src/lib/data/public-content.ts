@@ -12,7 +12,7 @@ export async function getPublicAnnouncements(limit = 5) {
     const supabase = await createClient();
     const { data } = await supabase
       .from("announcements")
-      .select("id, title, body, published_at")
+      .select("id, title, body, published_at, image_url")
       .eq("audience", "public")
       .eq("is_published", true)
       .order("published_at", { ascending: false })
