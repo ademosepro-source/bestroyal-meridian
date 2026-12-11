@@ -87,7 +87,7 @@ export async function updateStudent(
     gender: formData.get("gender"),
     class_id: formData.get("class_id"),
     class_arm_id: formData.get("class_arm_id"),
-    admission_session_id: formData.get("admission_session_id"),
+    admission_session_id: formData.get("admission_session_id") ?? "",
     previous_school: formData.get("previous_school"),
     home_address: formData.get("home_address"),
     medical_notes: formData.get("medical_notes"),
