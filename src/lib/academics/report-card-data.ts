@@ -19,6 +19,20 @@ export type StudentTermSummary = {
   classSize: number;
 };
 
+/** English and Mathematics always lead the subject list; everything else follows alphabetically. */
+const SUBJECT_PRIORITY = ["English Language", "Mathematics"];
+
+function compareSubjects(a: { subjectName: string }, b: { subjectName: string }) {
+  const aPriority = SUBJECT_PRIORITY.indexOf(a.subjectName);
+  const bPriority = SUBJECT_PRIORITY.indexOf(b.subjectName);
+  if (aPriority !== -1 || bPriority !== -1) {
+    if (aPriority === -1) return 1;
+    if (bPriority === -1) return -1;
+    return aPriority - bPriority;
+  }
+  return a.subjectName.localeCompare(b.subjectName);
+}
+
 /**
  * Computes every student's subject totals and overall average for a
  * class + term directly from exam_scores, and ranks them against their
@@ -63,6 +77,7 @@ export async function getClassTermSummaries(
         total: sumComponentScores(componentScores),
       };
     });
+    subjectResults.sort(compareSubjects);
 
     summaries.set(studentId, {
       studentId,
