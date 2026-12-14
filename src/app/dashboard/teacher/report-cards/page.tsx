@@ -42,7 +42,7 @@ export default async function TeacherReportCardsPage() {
       .order("surname"),
     supabase
       .from("report_cards")
-      .select("student_id, status, teacher_comment, promotion_status, character_ratings, psychomotor_ratings")
+      .select("student_id, status, teacher_comment, character_ratings, psychomotor_ratings")
       .eq("class_id", classTeacherOf.class_id)
       .eq("term_id", currentTerm.id),
   ]);
@@ -93,14 +93,6 @@ export default async function TeacherReportCardsPage() {
                     disabled={locked}
                     className="w-full rounded-lg border border-navy-900/15 px-3 py-2 text-sm outline-none focus:border-navy-500 disabled:bg-slate-50"
                   />
-                  <input
-                    name="promotion_status"
-                    placeholder="Promotion status (e.g. Promoted to Primary 4)"
-                    defaultValue={card?.promotion_status ?? ""}
-                    disabled={locked}
-                    className="w-full rounded-lg border border-navy-900/15 px-3 py-2 text-sm outline-none focus:border-navy-500 disabled:bg-slate-50"
-                  />
-
                   <details className="rounded-lg border border-navy-900/10 px-3 py-2">
                     <summary className="cursor-pointer text-xs font-semibold text-navy-800">
                       Character Development &amp; Psychomotor Skills
