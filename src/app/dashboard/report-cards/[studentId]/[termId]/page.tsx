@@ -261,7 +261,7 @@ export default async function ReportCardPage({
           <div className="mt-6 space-y-2.5 text-sm print:mt-3 print:space-y-1 print:text-xs">
             <Comment label="Class Teacher's Comment" value={reportCard.teacher_comment} />
             <Comment label="Head Teacher's Remark" value={reportCard.principal_comment} />
-            <Comment label="Promotion Status" value={reportCard.promotion_status} />
+            {reportCard.promotion_status && <Comment label="Promotion Status" value={reportCard.promotion_status} />}
           </div>
 
           {/* Signatures */}
