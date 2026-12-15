@@ -19,12 +19,31 @@ export type StudentTermSummary = {
   classSize: number;
 };
 
-/** English and Mathematics always lead the subject list; everything else follows alphabetically. */
-const SUBJECT_PRIORITY = ["English Language", "Mathematics"];
+/**
+ * Fixed display order for report card subjects. Any subject not listed here (e.g. a
+ * Nursery-only subject) falls back to alphabetical order after all listed subjects.
+ */
+const SUBJECT_ORDER = [
+  "English Language",
+  "Mathematics",
+  "Verbal Reasoning",
+  "Quantitative Reasoning",
+  "Social and Citizenship Studies",
+  "Prevocational Studies",
+  "Basic Science and Technology",
+  "Physical and Health Education (PHE)",
+  "Digital Literacy",
+  "Nigerian History",
+  "Christian Religious Knowledge (CRK) / Islamic Religious Knowledge (IRK)",
+  "Cultural and Creative Arts (CCA)",
+  "Handwriting",
+  "Literature",
+  "Nigerian Language (Yoruba)",
+];
 
 function compareSubjects(a: { subjectName: string }, b: { subjectName: string }) {
-  const aPriority = SUBJECT_PRIORITY.indexOf(a.subjectName);
-  const bPriority = SUBJECT_PRIORITY.indexOf(b.subjectName);
+  const aPriority = SUBJECT_ORDER.indexOf(a.subjectName);
+  const bPriority = SUBJECT_ORDER.indexOf(b.subjectName);
   if (aPriority !== -1 || bPriority !== -1) {
     if (aPriority === -1) return 1;
     if (bPriority === -1) return -1;
