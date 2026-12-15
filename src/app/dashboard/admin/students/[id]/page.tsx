@@ -66,6 +66,7 @@ export default async function EditStudentPage({ params }: { params: Promise<{ id
 
       <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-navy-900/5">
         <StudentForm
+          key={student.updated_at}
           action={boundUpdate}
           classes={classes ?? []}
           classArms={classArms ?? []}
