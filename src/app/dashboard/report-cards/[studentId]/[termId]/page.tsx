@@ -280,7 +280,18 @@ export default async function ReportCardPage({
           {/* Signatures */}
           <div className="mt-12 grid grid-cols-2 gap-8 text-sm print:mt-6 print:gap-4 print:text-xs">
             <div className="border-t border-navy-900/30 pt-2 text-center text-slate-500">Class Teacher&apos;s Signature</div>
-            <div className="border-t border-navy-900/30 pt-2 text-center text-slate-500">Head Teacher&apos;s Signature</div>
+            <div className="relative border-t border-navy-900/30 pt-2 text-center text-slate-500">
+              {reportCard.status === "published" && (
+                <Image
+                  src="/images/brand/head-teacher-stamp.png"
+                  alt="School stamp"
+                  width={95}
+                  height={92}
+                  className="pointer-events-none absolute -top-[100px] -right-2.5 h-[95px] w-[95px] -rotate-6 opacity-85 print:-top-16 print:h-16 print:w-16"
+                />
+              )}
+              Head Teacher&apos;s Signature
+            </div>
           </div>
         </div>
       </div>
