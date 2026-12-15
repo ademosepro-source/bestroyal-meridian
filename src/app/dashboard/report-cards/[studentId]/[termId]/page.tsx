@@ -148,8 +148,13 @@ export default async function ReportCardPage({
                 {settings?.school_name ?? "BestRoyal Meridian Nursery & Primary School"}
               </p>
               {settings?.address && (
-                <p className="mt-1 font-[family-name:var(--font-montserrat)] text-[11px] font-semibold uppercase tracking-[0.25em] text-navy-500/80 print:mt-0.5 print:text-[9px] print:tracking-[0.15em]">
+                <p className="mt-1 font-[family-name:var(--font-montserrat)] text-[11px] font-semibold uppercase tracking-[0.1em] text-navy-500/80 print:mt-0.5 print:text-[9px] print:tracking-[0.06em]">
                   {settings.address}
+                </p>
+              )}
+              {(settings?.phone || settings?.email) && (
+                <p className="mt-0.5 font-[family-name:var(--font-montserrat)] text-[10px] font-medium text-navy-500/70 print:text-[8px]">
+                  {[settings?.phone, settings?.email].filter(Boolean).join("  ·  ")}
                 </p>
               )}
               <p className="mt-2.5 flex items-center justify-center gap-2.5 font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.35em] text-gold-700 print:mt-1 print:gap-1.5 print:text-[10px] print:tracking-[0.2em]">
