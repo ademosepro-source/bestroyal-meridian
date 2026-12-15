@@ -20,20 +20,33 @@ export type StudentTermSummary = {
 };
 
 /**
- * Fixed display order for report card subjects. Any subject not listed here (e.g. a
- * Nursery-only subject) falls back to alphabetical order after all listed subjects.
+ * Fixed display order for report card subjects, merging the Primary order and the
+ * Nursery order the school gave (each kept in its own given order; the two lists only
+ * ever share Verbal Reasoning, Quantitative Reasoning and CRK/IRK, since a student's
+ * subjects are otherwise either all-Primary or all-Nursery). Nursery One and Two mix in
+ * Primary subjects too, which this single merged order also covers. Anything not listed
+ * here falls back to alphabetical order after all listed subjects.
  */
 const SUBJECT_ORDER = [
   "English Language",
+  "Literacy",
   "Mathematics",
+  "Numeracy",
   "Verbal Reasoning",
   "Quantitative Reasoning",
   "Social and Citizenship Studies",
+  "Social Norms",
   "Prevocational Studies",
+  "Health Habits",
   "Basic Science and Technology",
+  "Nursery Science",
   "Physical and Health Education (PHE)",
+  "Rhymes",
   "Digital Literacy",
+  "Colouring",
   "Nigerian History",
+  "Language Development",
+  "Practical Life",
   "Christian Religious Knowledge (CRK) / Islamic Religious Knowledge (IRK)",
   "Cultural and Creative Arts (CCA)",
   "Handwriting",
