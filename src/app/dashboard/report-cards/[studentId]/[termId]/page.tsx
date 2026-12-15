@@ -133,34 +133,43 @@ export default async function ReportCardPage({
       <div className="rounded-[28px] border-[3px] border-navy-900 bg-white p-2 shadow-sm ring-1 ring-navy-900/5 print:rounded-none print:border-2 print:p-0 print:shadow-none print:ring-0">
         <div className="rounded-3xl border border-gold-500/60 p-8 print:rounded-none print:border-0 print:p-3">
           {/* Letterhead */}
-          <header className="flex items-center gap-5 border-b-2 border-gold-500 pb-5 print:gap-3 print:pb-2">
-            <Image
-              src="/images/brand/school-logo.png"
-              alt="School crest"
-              width={72}
-              height={72}
-              className="h-[72px] w-[72px] shrink-0 object-contain print:h-14 print:w-14"
-            />
+          <header className="relative flex items-center gap-6 pb-6 print:gap-3 print:pb-3">
+            <div className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_14px_rgba(13,28,55,0.15)] ring-[3px] ring-gold-500 ring-offset-2 ring-offset-white print:h-16 print:w-16 print:shadow-none print:ring-2 print:ring-offset-1">
+              <Image
+                src="/images/brand/school-logo.png"
+                alt="School crest"
+                width={68}
+                height={68}
+                className="h-[68px] w-[68px] shrink-0 object-contain print:h-12 print:w-12"
+              />
+            </div>
             <div className="min-w-0 flex-1 text-center">
-              <p className="font-[family-name:var(--font-display)] text-2xl font-bold uppercase tracking-wide text-navy-900 print:text-lg">
+              <p className="font-[family-name:var(--font-montserrat)] text-[27px] font-extrabold uppercase leading-tight tracking-wide text-navy-900 print:text-lg">
                 {settings?.school_name ?? "BestRoyal Meridian Nursery & Primary School"}
               </p>
-              {settings?.address && <p className="mt-0.5 text-[11px] text-slate-500">{settings.address}</p>}
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.3em] text-gold-700 print:text-[10px] print:tracking-[0.2em]">
+              {settings?.address && (
+                <p className="mt-1 font-[family-name:var(--font-montserrat)] text-[11px] font-semibold uppercase tracking-[0.25em] text-navy-500/80 print:mt-0.5 print:text-[9px] print:tracking-[0.15em]">
+                  {settings.address}
+                </p>
+              )}
+              <p className="mt-2.5 flex items-center justify-center gap-2.5 font-[family-name:var(--font-montserrat)] text-xs font-bold uppercase tracking-[0.35em] text-gold-700 print:mt-1 print:gap-1.5 print:text-[10px] print:tracking-[0.2em]">
+                <span className="h-[5px] w-[5px] rotate-45 bg-gold-500" />
                 {settings?.motto ?? "Soaring for Excellence"}
+                <span className="h-[5px] w-[5px] rotate-45 bg-gold-500" />
               </p>
             </div>
             {student?.photo_url ? (
               <Image
                 src={student.photo_url}
                 alt="Student photo"
-                width={72}
-                height={72}
-                className="h-[72px] w-[72px] shrink-0 rounded-lg border border-navy-900/15 object-cover print:h-14 print:w-14"
+                width={88}
+                height={88}
+                className="h-[88px] w-[88px] shrink-0 rounded-full border-[3px] border-navy-900/10 object-cover shadow-sm print:h-16 print:w-16 print:border-2 print:shadow-none"
               />
             ) : (
-              <div className="h-[72px] w-[72px] shrink-0 print:h-14 print:w-14" />
+              <div className="h-[88px] w-[88px] shrink-0 print:h-16 print:w-16" />
             )}
+            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-transparent via-gold-500 to-transparent print:h-[2px]" />
           </header>
 
           <p className="mt-4 rounded-full bg-navy-900 py-1.5 text-center text-xs font-bold uppercase tracking-[0.25em] text-white print:mt-2 print:py-1 print:text-[10px]">
